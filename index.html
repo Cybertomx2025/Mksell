@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MK SPARE PARTS - Authorized Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-elevated: #12121a;
+      --card: #1a1a24;
+      --border: #2a2a3a;
+      --fg: #f0f0f5;
+      --muted: #8888a0;
+      --accent: #ff6b00;
+      --accent-glow: rgba(255, 107, 0, 0.3);
+      --success: #00d48a;
+      --danger: #ff4757;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display { font-family: 'Orbitron', sans-serif; }
+
+    /* Background & Animations */
+    .bg-grid {
+      background-image: 
+        linear-gradient(rgba(255, 107, 0, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 107, 0, 0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .animate-slide-up { animation: slideUp 0.6s ease-out forwards; }
+    
+    /* Strictly Hidden Utility */
+    .hidden-by-auth { display: none; }
+
+    /* Login Gateway Page */
+    .login-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-bg-element {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.3;
+      animation: pulse 4s infinite;
+    }
+
+    .login-card {
+      background: rgba(26, 26, 36, 0.8);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 60px 48px;
+      width: 100%;
+      max-width: 480px;
+      position: relative;
+      z-index: 10;
+      text-align: center;
+    }
+
+    .login-btn-external {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent) 0%, #ff8533 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 18px 32px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      box-shadow: 0 10px 30px rgba(255, 107, 0, 0.3);
+    }
+
+    .login-btn-external:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 40px rgba(255, 107, 0, 0.5);
+    }
+
+    .logo-text {
+      background: linear-gradient(135deg, var(--accent) 0%, #ff9500 50%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 0.15em;
+    }
+
+    .gear-icon { animation: rotate 12s linear infinite; }
+    
+    /* Main App Styles */
+    .header {
+      background: rgba(18, 18, 26, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .product-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--accent);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 30px var(--accent-glow);
+    }
+
+    .product-image-container {
+      height: 200px;
+      background: linear-gradient(135deg, var(--bg) 0%, var(--bg-elevated) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .product-image {
+      max-width: 90%;
+      max-height: 90%;
+      object-fit: contain;
+      transition: transform 0.5s ease;
+    }
+
+    .product-card:hover .product-image { transform: scale(1.05); }
+
+    .stock-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .stock-high { background: rgba(0, 212, 138, 0.2); color: var(--success); border: 1px solid rgba(0, 212, 138, 0.3); }
+    .stock-medium { background: rgba(255, 107, 0, 0.2); color: var(--accent); border: 1px solid rgba(255, 107, 0, 0.3); }
+    .stock-low { background: rgba(255, 71, 87, 0.2); color: var(--danger); border: 1px solid rgba(255, 71, 87, 0.3); }
+
+    .btn-cart {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-cart:hover { background: #ff8533; transform: scale(1.05); }
+    
+    .filter-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .search-input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px 12px 48px;
+      color: var(--fg);
+      font-size: 15px;
+      width: 100%;
+      max-width: 500px;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+      transform: translateX(120%);
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 1000;
+    }
+
+    .toast.show { transform: translateX(0); }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+
+    .modal-content {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+    }
+
+    .modal-overlay.active .modal-content { transform: scale(1); }
+    
+    @media (max-width: 768px) {
+      .login-card { padding: 40px 24px; margin: 16px; }
+      .header-content { flex-direction: column; gap: 16px; padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN GATEWAY PAGE (Visible by default) -->
+  <div id="loginPage" class="login-container bg-grid">
+    <!-- Background Elements -->
+    <div class="login-bg-element" style="width: 500px; height: 500px; background: var(--accent); top: -150px; right: -150px;"></div>
+    <div class="login-bg-element" style="width: 400px; height: 400px; background: #1a1a24; bottom: -100px; left: -100px;"></div>
+    
+    <!-- Decorative Gears -->
+    <div class="absolute top-10 left-10 opacity-20">
+      <svg class="gear-icon w-32 h-32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1">
+        <path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/>
+        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+      </svg>
+    </div>
+
+    <div class="login-card animate-slide-up">
+      <!-- Logo -->
+      <div class="flex items-center justify-center gap-4 mb-8">
+        <svg class="w-16 h-16" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="20" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="24" cy="24" r="8" fill="var(--accent)"/>
+          <path d="M24 4v8M24 36v8M4 24h8M36 24h8" stroke="var(--accent)" stroke-width="2"/>
+          <path d="M10 10l6 6M32 32l6 6M10 38l6-6M32 16l6-6" stroke="var(--accent)" stroke-width="2"/>
+        </svg>
+        <div class="text-left">
+          <h1 class="font-display text-4xl font-bold logo-text">MK SPARE PARTS</h1>
+          <p class="text-[var(--muted)] text-xs tracking-widest mt-1">AUTHORIZED DEALER</p>
+        </div>
+      </div>
+
+      <div class="w-16 h-1 bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent mx-auto mb-8 opacity-50"></div>
+
+      <h2 class="text-xl font-semibold mb-2 text-[var(--fg)]">Private Access Portal</h2>
+      <p class="text-[var(--muted)] mb-10 text-sm">This catalog is restricted to authorized partners only. Please sign in to verify your identity.</p>
+
+      <!-- EXTERNAL LINK BUTTON -->
+      <!-- Replace the href value with your specific login page link -->
+      <a href="https://cybertomx2025.github.io/Mklogin/" class="login-btn-external" id="loginBtn">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+        </svg>
+        Sign In to Access Portal
+      </a>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION (Strictly Hidden by default) -->
+  <div id="mainApp" class="hidden-by-auth">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-content max-w-7xl mx-auto px-4 py-4 flex items-center justify-between flex-wrap gap-4">
+        <div class="flex items-center gap-3">
+          <svg class="w-10 h-10" viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="20" stroke="var(--accent)" stroke-width="2"/>
+            <circle cx="24" cy="24" r="8" fill="var(--accent)"/>
+            <path d="M24 4v8M24 36v8M4 24h8M36 24h8" stroke="var(--accent)" stroke-width="2"/>
+          </svg>
+          <div>
+            <h1 class="font-display text-xl font-bold logo-text">MK SPARE PARTS</h1>
+            <p class="text-[var(--muted)] text-xs tracking-wider">GENERATOR SPECIALIST</p>
+          </div>
+        </div>
+
+        <div class="relative flex-1 max-w-xl mx-4">
+          <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search products by name, brand, or part number..." aria-label="Search products">
+        </div>
+
+        <div class="flex items-center gap-4">
+          <button id="cartBtn" class="relative p-2 rounded-lg bg-[var(--bg)] border border-[var(--border)] hover:border-[var(--accent)] transition-colors" aria-label="View cart">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+            </svg>
+            <span id="cartCount" class="cart-badge hidden">0</span>
+          </button>
+          <button onclick="logout()" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--bg)] border border-[var(--border)] hover:border-[var(--danger)] hover:text-[var(--danger)] transition-colors text-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+            </svg>
+            <span class="hidden sm:inline">Logout</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+      <!-- Hero Section -->
+      <section class="mb-12 animate-slide-up">
+        <div class="relative rounded-2xl overflow-hidden bg-gradient-to-r from-[var(--card)] to-[var(--bg)] border border-[var(--border)] p-8 md:p-12">
+          <div class="relative z-10">
+            <h2 class="font-display text-3xl md:text-4xl font-bold mb-4">Premium Generator Parts</h2>
+            <p class="text-[var(--muted)] text-lg max-w-xl mb-6">Trusted supplier of genuine spare parts for all major generator brands. Quality guaranteed.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filters -->
+      <section class="mb-8 animate-slide-up">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="text-sm text-[var(--muted)]">Filter:</span>
+          <button class="filter-btn active" data-filter="all">All Products</button>
+          <button class="filter-btn" data-filter="engine">Engine Parts</button>
+          <button class="filter-btn" data-filter="electrical">Electrical</button>
+          <button class="filter-btn" data-filter="filters">Filters</button>
+        </div>
+      </section>
+
+      <!-- Products Grid -->
+      <section id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-[var(--border)] py-8 mt-16">
+      <div class="max-w-7xl mx-auto px-4 text-center">
+        <p class="text-[var(--muted)] text-sm">2024 MK SPARE PARTS. All rights reserved.</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Product Modal -->
+  <div id="productModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-content"><div id="modalBody"></div></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="alert">
+    <svg class="w-5 h-5 text-[var(--success)]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+    <span id="toastMessage">Success</span>
+  </div>
+
+  <script>
+    // ==========================================
+    // CONFIGURATION
+    // ==========================================
+    // REPLACE THE LINK BELOW WITH YOUR LOGIN PAGE URL
+    const LOGIN_PAGE_URL = "https://cybertomx2025.github.io/Mklogin/"; 
+
+    // Product Data
+    const products = [
+      { id: 1, name: "Cylinder Head Gasket", partNumber: "CHG-2850", brand: "Perkins", origin: "UK", quantity: 45, price: 189.99, category: "engine", image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=300&fit=crop", description: "High-quality cylinder head gasket for Perkins 4000 series." },
+      { id: 2, name: "Fuel Filter Assembly", partNumber: "FFA-5502", brand: "Bosch", origin: "Germany", quantity: 120, price: 67.50, category: "filters", image: "https://images.unsplash.com/photo-1615811361523-6bd03d7748e7?w=400&h=300&fit=crop", description: "Premium fuel filter assembly with water separator." },
+      { id: 3, name: "AVR Voltage Regulator", partNumber: "AVR-2000X", brand: "Stamford", origin: "UK", quantity: 28, price: 245.00, category: "electrical", image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&h=300&fit=crop", description: "Digital automatic voltage regulator for Stamford alternators." },
+      { id: 4, name: "Air Filter Element", partNumber: "AFE-3000", brand: "Mann", origin: "Germany", quantity: 200, price: 34.99, category: "filters", image: "https://images.unsplash.com/photo-1600585152220-90363fe7e115?w=400&h=300&fit=crop", description: "Heavy-duty air filter element for industrial generators." },
+      { id: 5, name: "Starter Motor 24V", partNumber: "SM-2400", brand: "Denso", origin: "Japan", quantity: 15, price: 389.00, category: "engine", image: "https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=400&h=300&fit=crop", description: "High-torque 24V starter motor suitable for diesel generators." },
+      { id: 6, name: "Control Panel Module", partNumber: "CPM-100", brand: "Deep Sea", origin: "UK", quantity: 8, price: 525.00, category: "electrical", image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=300&fit=crop", description: "Advanced generator control module with LCD display." }
+    ];
+
+    // State
+    let cart = [];
+    let currentFilter = 'all';
+    let searchQuery = '';
+
+    // DOM Elements
+    const loginPage = document.getElementById('loginPage');
+    const mainApp = document.getElementById('mainApp');
+    const loginBtn = document.getElementById('loginBtn');
+    const searchInput = document.getElementById('searchInput');
+    const productsGrid = document.getElementById('productsGrid');
+    const cartCount = document.getElementById('cartCount');
+    const productModal = document.getElementById('productModal');
+    const modalBody = document.getElementById('modalBody');
+    const toast = document.getElementById('toast');
+    const toastMessage = document.getElementById('toastMessage');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+
+    // ==========================================
+    // AUTHENTICATION LOGIC
+    // ==========================================
+
+    // 1. Check URL parameters for 'auth=success'
+    // Your login page should redirect to: your-website.com/?auth=success
+    const urlParams = new URLSearchParams(window.location.search);
+    const isAuthenticated = urlParams.get('auth');
+
+    // 2. Check Session Storage (keeps user logged in during the session)
+    const hasSession = sessionStorage.getItem('mkspare_session');
+
+    // Initial check on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      // Update the login button link
+      loginBtn.href = LOGIN_PAGE_URL;
+
+      // If redirected with success OR already in session
+      if (isAuthenticated === 'success' || hasSession === 'active') {
+        showMainApp();
+        
+        // Clean the URL for a neat browser bar
+        if (isAuthenticated === 'success') {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } else {
+        // If not authenticated, ensure the product site is hidden
+        loginPage.classList.remove('hidden');
+        mainApp.classList.add('hidden-by-auth'); // Ensure it is display:none
+      }
+    });
+
+    function logout() {
+      sessionStorage.removeItem('mkspare_session');
+      window.location.reload();
+    }
+
+    function showMainApp() {
+      // Set session so refresh doesn't kick user out
+      sessionStorage.setItem('mkspare_session', 'active');
+      
+      // Switch views
+      loginPage.classList.add('hidden');
+      mainApp.classList.remove('hidden-by-auth'); // Remove display:none
+      mainApp.classList.remove('hidden'); // Fallback
+      
+      renderProducts();
+    }
+
+    // ==========================================
+    // PRODUCT SYSTEM
+    // ==========================================
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value.toLowerCase();
+      renderProducts();
+    });
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderProducts();
+      });
+    });
+
+    function renderProducts() {
+      const filtered = products.filter(p => {
+        const matchFilter = currentFilter === 'all' || p.category === currentFilter;
+        const matchSearch = p.name.toLowerCase().includes(searchQuery) || p.brand.toLowerCase().includes(searchQuery) || p.partNumber.toLowerCase().includes(searchQuery);
+        return matchFilter && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        productsGrid.innerHTML = '<div class="col-span-full text-center py-16 text-[var(--muted)]">No products found matching your criteria.</div>';
+        return;
+      }
+
+      productsGrid.innerHTML = filtered.map((p, i) => `
+        <article class="product-card animate-slide-up" style="animation-delay: ${i * 0.05}s">
+          <div class="product-image-container relative">
+            <img src="${p.image}" alt="${p.name}" class="product-image" loading="lazy" onerror="this.src='https://via.placeholder.com/400x300/1a1a24/ff6b00?text=Image'">
+            <span class="stock-badge ${p.quantity > 50 ? 'stock-high' : p.quantity > 20 ? 'stock-medium' : 'stock-low'}">${p.quantity > 50 ? 'In Stock' : p.quantity > 20 ? 'Limited' : 'Low Stock'}</span>
+          </div>
+          <div class="p-5">
+            <h3 class="font-semibold text-lg mb-1">${p.name}</h3>
+            <p class="text-xs text-[var(--accent)] font-mono mb-3">${p.partNumber}</p>
+            <div class="text-sm text-[var(--muted)] space-y-1 mb-4">
+              <div class="flex justify-between"><span>Brand:</span><span class="text-[var(--fg)]">${p.brand}</span></div>
+              <div class="flex justify-between"><span>Origin:</span><span class="text-[var(--fg)]">${p.origin}</span></div>
+              <div class="flex justify-between"><span>Stock:</span><span class="text-[var(--fg)]">${p.quantity} units</span></div>
+            </div>
+            <div class="flex items-center justify-between pt-4 border-t border-[var(--border)]">
+              <p class="text-xl font-bold text-[var(--accent)]">$${p.price.toFixed(2)}</p>
+              <button class="btn-cart" onclick="addToCart(${p.id})">Add to Cart</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function addToCart(id) {
+      const item = cart.find(i => i.id === id);
+      if (item) item.qty++;
+      else {
+        const p = products.find(x => x.id === id);
+        cart.push({ ...p, qty: 1 });
+      }
+      updateCart();
+      showToast('Added to cart');
+    }
+
+    function updateCart() {
+      const total = cart.reduce((s, i) => s + i.qty, 0);
+      cartCount.textContent = total;
+      cartCount.classList.toggle('hidden', total === 0);
+    }
+
+    function showToast(msg) {
+      toastMessage.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function openProductModal(id) {
+      const p = products.find(x => x.id === id);
+      if(!p) return;
+      modalBody.innerHTML = `
+        <button onclick="closeProductModal()" class="absolute top-4 right-4 p-2 rounded-lg bg-[var(--bg)] border border-[var(--border)] hover:border-[var(--accent)] z-10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+        <div class="h-64 bg-[var(--bg)] flex items-center justify-center">
+           <img src="${p.image}" class="max-h-full object-contain" onerror="this.src='https://via.placeholder.com/400x300/1a1a24/ff6b00?text=Image'">
+        </div>
+        <div class="p-6">
+          <h2 class="font-display text-2xl font-bold mb-2">${p.name}</h2>
+          <p class="text-[var(--accent)] font-mono mb-4">${p.partNumber}</p>
+          <p class="text-[var(--muted)] mb-6">${p.description}</p>
+          <div class="grid grid-cols-2 gap-4 mb-6">
+             <div class="bg-[var(--bg)] p-3 rounded-lg"><p class="text-xs text-[var(--muted)]">Brand</p><p class="font-semibold">${p.brand}</p></div>
+             <div class="bg-[var(--bg)] p-3 rounded-lg"><p class="text-xs text-[var(--muted)]">Origin</p><p class="font-semibold">${p.origin}</p></div>
+          </div>
+          <div class="flex items-center justify-between">
+             <p class="text-3xl font-bold text-[var(--accent)]">$${p.price.toFixed(2)}</p>
+             <button class="btn-cart px-8" onclick="addToCart(${p.id}); closeProductModal();">Add to Cart</button>
+          </div>
+        </div>`;
+      productModal.classList.add('active');
+    }
+    
+    function closeProductModal() {
+      productModal.classList.remove('active');
+    }
+
+    productModal.addEventListener('click', (e) => {
+      if (e.target === productModal) closeProductModal();
+    });
+
+    // Expose functions
+    window.logout = logout;
+    window.addToCart = addToCart;
+    window.openProductModal = openProductModal;
+    window.closeProductModal = closeProductModal;
+
+  </script>
+</body>
+</html>
